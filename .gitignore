@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# База данных
+*.db
+
+# Загруженные видео
+static/videos/
+
+# Системные файлы
+.DS_Store
+Thumbs.db

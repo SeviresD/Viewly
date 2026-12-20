@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ channel['username'] }} — Viewly{% endblock %}
+{% block content %}
+<div class="channel-head">
+    <span class="avatar">{{ channel['username'][0]|upper }}</span>
+    <div>
+        <h1>{{ channel['username'] }}</h1>
+        <p class="muted">Подписчиков: {{ subscribers }}</p>
+    </div>
+</div>
+
+<h2>Видео канала</h2>
+<div class="video-grid">
+    {% for video in videos %}
+    <div class="video-card">
+        <a href="{{ url_for('watch', video_id=video['id']) }}">
+            <video preload="metadata" muted loop>
+                <source src="{{ url_for('static', filename='videos/' + video['filename']) }}">
+            </video>
+            <h3>{{ video['title'] }}</h3>
+        </a>
+        <p>{{ video['views'] }} просмотров</p>
+    </div>
+    {% else %}
+    <p class="muted">На этом канале пока нет видео.</p>
+    {% endfor %}
+</div>
+
+<script>
+document.querySelectorAll('.video-card video').forEach(function (v) {
+    var card = v.closest('.video-card');
+    card.addEventListener('mouseenter', function () { v.play().catch(function () {}); });
+    card.addEventListener('mouseleave', function () { v.pause(); v.currentTime = 0; });
+});
+</script>
+{% endblock %}

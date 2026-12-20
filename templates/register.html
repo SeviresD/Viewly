@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-box">
+    <h1>Регистрация</h1>
+    <form method="post">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <label>Имя пользователя</label>
+        <input type="text" name="username" placeholder="Как тебя называть" autocomplete="username" required>
+        <label>Почта</label>
+        <input type="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+        <label>Пароль</label>
+        <input type="password" name="password" placeholder="Минимум 6 символов" autocomplete="new-password" required>
+        <button class="red-button" type="submit">Создать аккаунт</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Главная — Viewly{% endblock %}
+{% block content %}
+<h1>{{ page_title if page_title else "Рекомендации" }}</h1>
+{% if search_word %}
+<p class="muted">Результаты поиска: «{{ search_word }}»</p>
+{% endif %}
+
+<div class="video-grid">
+    {% for video in videos %}
+    <div class="video-card">
+        <a href="{{ url_for('watch', video_id=video['id']) }}">
+            <video preload="metadata" muted loop>
+                <source src="{{ url_for('static', filename='videos/' + video['filename']) }}">
+            </video>
+            <h3>{{ video['title'] }}</h3>
+        </a>
+        <p><strong>{{ video['username'] if video['username'] else session.get('username', 'Автор') }}</strong></p>
+        <p>{{ video['views'] }} просмотров</p>
+        {% if session.get('user_id') and video['user_id'] == session['user_id'] %}
+            <form method="post" action="{{ url_for('delete_video', video_id=video['id']) }}"
+                  onsubmit="return confirm('Удалить это видео навсегда?');">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <button class="link-button" type="submit">🗑 Удалить видео</button>
+            </form>
+        {% endif %}
+    </div>
+    {% else %}
+    <div class="form-box" style="grid-column: 1 / -1; text-align: center;">
+        <h1>Здесь пока пусто</h1>
+        <p>Пока видео нет. Зарегистрируйся и загрузи первое видео!</p>
+        <p><a href="{{ url_for('upload') }}">＋ Загрузить видео →</a></p>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+// Превью: видео начинает играть при наведении на карточку
+document.querySelectorAll('.video-card video').forEach(function (v) {
+    var card = v.closest('.video-card');
+    card.addEventListener('mouseenter', function () { v.play().catch(function () {}); });
+    card.addEventListener('mouseleave', function () { v.pause(); v.currentTime = 0; });
+});
+</script>
+{% endblock %}

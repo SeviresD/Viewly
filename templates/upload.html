@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-box">
+    <h1>Загрузить видео</h1>
+    <form method="post" enctype="multipart/form-data">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <label>Название видео</label>
+        <input type="text" name="title" placeholder="О чём видео?" maxlength="100" required>
+        <label>Описание</label>
+        <textarea name="description" rows="5" placeholder="Расскажи подробнее..."></textarea>
+        <label>Файл видео (MP4, WEBM, MOV)</label>
+        <input type="file" name="video" accept="video/mp4,video/webm,video/quicktime" required>
+        <button class="red-button" type="submit">Опубликовать</button>
+    </form>
+</div>
+{% endblock %}

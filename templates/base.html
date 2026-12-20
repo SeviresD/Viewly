@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Viewly{% endblock %}</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23f32938'/><polygon points='38,30 76,50 38,70' fill='white'/></svg>">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <a class="logo" href="{{ url_for('index') }}">
+            <span class="logo-icon">▶</span>View<span>ly</span>
+        </a>
+        <form class="search" action="{{ url_for('search') }}" method="get">
+            <input type="text" name="q" placeholder="Поиск на Viewly..." aria-label="Поиск">
+            <button type="submit" aria-label="Найти">⌕</button>
+        </form>
+        <div class="account">
+            {% if session.get('user_id') %}
+                <a href="{{ url_for('channel', user_id=session['user_id']) }}">👤 {{ session['username'] }}</a>
+                <a href="{{ url_for('logout') }}">Выйти</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Войти</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <div class="page">
+        <nav class="sidebar">
+            <a href="{{ url_for('index') }}"><span>⌂</span> Главная</a>
+            <a href="{{ url_for('subscriptions') }}"><span>▣</span> Подписки</a>
+            <a href="{{ url_for('history') }}"><span>◷</span> История</a>
+            <a href="{{ url_for('my_videos') }}"><span>▤</span> Мои видео</a>
+            <a href="{{ url_for('upload') }}"><span>＋</span> Загрузить видео</a>
+        </nav>
+
+        <main class="content">
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <p class="flash">{{ message }}</p>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

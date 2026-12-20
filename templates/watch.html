@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ video['title'] }} — Viewly{% endblock %}
+{% block content %}
+<div class="watch-info">
+    <video class="player" controls>
+        <source src="{{ url_for('static', filename='videos/' + video['filename']) }}">
+        Твой браузер не поддерживает видео.
+    </video>
+
+    <h1>{{ video['title'] }}</h1>
+    <p class="muted">{{ views }} просмотров · Канал:
+        <a href="{{ url_for('channel', user_id=video['channel_id']) }}">{{ video['username'] }}</a>
+    </p>
+    <p>{{ video['description'] }}</p>
+
+    <div class="action-bar">
+        <form method="post" action="{{ url_for('like', video_id=video['id']) }}">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button class="action-link{{ ' liked' if liked else '' }}" type="submit">
+                {{ "♥ Убрать лайк" if liked else "♡ Лайк" }} · {{ likes }}
+            </button>
+        </form>
+        {% if session.get('user_id') and session['user_id'] != video['channel_id'] %}
+        <form method="post" action="{{ url_for('subscribe', channel_id=video['channel_id']) }}">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button class="action-link" type="submit">
+                {{ "✓ Отписаться" if subscribed else "＋ Подписаться" }}
+            </button>
+        </form>
+        {% endif %}
+    </div>
+
+    <h2>Комментарии</h2>
+    {% if session.get('user_id') %}
+    <form method="post" class="comment-form">
+        <span class="avatar">{{ session['username'][0]|upper }}</span>
+        <textarea name="comment" rows="2" placeholder="Напиши комментарий..." required></textarea>
+        <button class="red-button" type="submit">Отправить</button>
+    </form>
+    {% else %}
+    <p><a href="{{ url_for('login') }}">Войди</a>, чтобы оставить комментарий.</p>
+    {% endif %}
+
+    {% for comment in comments %}
+    <div class="comment">
+        <span class="avatar">{{ comment['username'][0]|upper }}</span>
+        <div>
+            <b>{{ comment['username'] }}</b>
+            <p>{{ comment['comment'] }}</p>
+        </div>
+    </div>
+    {% else %}
+    <p class="muted">Комментариев пока нет.</p>
+    {% endfor %}
+</div>
+{% endblock %}
